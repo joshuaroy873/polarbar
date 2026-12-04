@@ -1,0 +1,8 @@
+{
+  "uuid": "polarbar@joshuaroy873",
+  "name": "polarbar",
+  "description": "A polybar-style top bar on every monitor: workspaces, taskbar, styling. Configured by ~/.config/polarbar/config.json.",
+  "shell-version": ["51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "version": 1
+}
