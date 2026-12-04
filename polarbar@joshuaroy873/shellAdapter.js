@@ -360,9 +360,10 @@ export function appIcon(app, symbolic, appIconsDir) {
 
 /**
  * Call cb (once, shortly after) when apps start/stop, get installed/removed,
- * or the focused window changes. Returns a disconnect function.
+ * or the focused window changes. onInstalledChanged (optional) is called first
+ * when the set of installed apps changed. Returns a disconnect function.
  */
-export function onAppsChanged(cb) {
+export function onAppsChanged(cb, onInstalledChanged) {
     let idleId = 0;
     const notify = () => {
         if (idleId)
@@ -377,7 +378,13 @@ export function onAppsChanged(cb) {
     const tracker = Shell.WindowTracker.get_default();
     const pairs = [
         [appSystem, appSystem.connect('app-state-changed', notify)],
-        [appSystem, appSystem.connect('installed-changed', notify)],
+        [appSystem, appSystem.connect('installed-changed', () => {
+            // An app (and maybe its icons) was installed or removed: look
+            // icons up afresh instead of trusting what we found before.
+            _iconTheme = null;
+            onInstalledChanged?.();
+            notify();
+        })],
         [tracker, tracker.connect('notify::focus-app', notify)],
         [tracker, tracker.connect('tracked-windows-changed', notify)],
         [global.display, global.display.connect('notify::focus-window', notify)],

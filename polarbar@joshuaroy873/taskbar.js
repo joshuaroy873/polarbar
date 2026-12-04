@@ -209,7 +209,10 @@ export class Taskbar {
         const refresh = () => Log.safe('taskbar refresh', () => this._refresh());
         this._disconnects = [
             Shell.onWorkspacesChanged(refresh),
-            Shell.onAppsChanged(refresh),
+            // after an install/uninstall, rebuild so icons are looked up again
+            Shell.onAppsChanged(refresh, () => {
+                this._key = null;
+            }),
         ];
 
         // Each extra is optional: if it fails to start, the taskbar still works.
