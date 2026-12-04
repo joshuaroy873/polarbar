@@ -111,15 +111,18 @@ Each entry is a rule name with three lists, `left`, `center`, `right`:
 "layout": {
   "primary":   { "left": ["arcmenu", "workspaces", "taskbar"], "center": ["clock"],
                  "right": ["tray", "vitals", "clipboard", "tiling", "system"] },
-  "secondary": { "...": "same shape" },
-  "portrait":  { "left": ["arcmenu", "workspaces", "taskbar"], "center": ["clock"],
+  "secondary": { "left": ["arcmenu", "workspaces", "taskbar"], "center": ["clock"],
                  "right": ["tray", "clipboard", "tiling", "system"] }
 }
 ```
 
 Items: `workspaces`, `taskbar` (polarbar's own), `clock`, `system` (GNOME's, a fresh
 copy per bar), and `arcmenu`, `clipboard`, `tiling`, `vitals`, `tray` (live copies of
-other extensions' buttons). Leave an item out to hide it on that monitor.
+other extensions' buttons). Leave an item out to hide it on that monitor. By default
+Vitals is shown on the primary monitor only.
+
+Copied buttons that sit next to each other appear in the same order as on the primary
+bar, whatever order the list gives them.
 
 **Which rule a monitor gets.** For every connected monitor the first match wins:
 
@@ -129,8 +132,8 @@ other extensions' buttons). Leave an item out to hide it on that monitor.
 4. connector: `"DP-5"`, `"eDP-1"`
 5. `"primary"` or `"secondary"` (these two always exist)
 
-So one file works at several desks without switching anything: the default
-`"portrait"` rule hides Vitals on any rotated screen, wherever it is plugged in.
+So one file works at several desks without switching anything: for example, a
+`"portrait"` rule applies to any rotated screen, wherever it is plugged in.
 `~/.config/polarbar/monitors.txt` lists the monitors currently connected, the exact
 names you can use as rule names, and which rule each one is using. It is rewritten on
 every plug/unplug.

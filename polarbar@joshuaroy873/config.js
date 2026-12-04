@@ -120,8 +120,8 @@ const FULL_LAYOUT = {
 };
 const DEFAULT_LAYOUT = {
     primary: FULL_LAYOUT,
-    secondary: FULL_LAYOUT,
-    portrait: {
+    // every other monitor: the same, without Vitals
+    secondary: {
         ...FULL_LAYOUT,
         right: FULL_LAYOUT.right.filter(i => i !== 'vitals'),
     },

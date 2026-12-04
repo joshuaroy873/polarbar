@@ -448,6 +448,16 @@ function primaryBoxes() {
     return [Main.panel._leftBox, Main.panel._centerBox, Main.panel._rightBox].filter(b => b);
 }
 
+/** A number that sorts buttons the way they appear in GNOME's own bar, left to right. */
+export function primaryBarOrder(role) {
+    const container = Main.panel.statusArea[role]?.container;
+    const parent = container?.get_parent();
+    if (!parent)
+        return Number.MAX_SAFE_INTEGER;
+    const boxIndex = Math.max(0, primaryBoxes().indexOf(parent));
+    return boxIndex * 1000 + parent.get_children().indexOf(container);
+}
+
 /** Roles (button names) in GNOME's own bar that a config item stands for, in bar order. */
 export function mirrorRolesFor(item) {
     const matches = MIRROR_ROLES[item];
@@ -594,6 +604,14 @@ class SecondaryBar {
         const button = new PanelMenu.Button(0.5, `polarbar-mirror-${role}`, true);
         button.add_style_class_name('polarbar-mirror');
         button._clickGesture?.set_enabled(false);
+        // Use the original button's own spacing: extensions set their padding
+        // through style classes or an inline style on the button.
+        const syncStyle = () => {
+            for (const cls of (source.style_class ?? '').split(/\s+/).filter(c => c))
+                button.add_style_class_name(cls);
+            button.style = source.style;
+        };
+        syncStyle();
 
         const clone = new Clutter.Clone({
             source: content,
@@ -618,6 +636,8 @@ class SecondaryBar {
         const pairs = [
             [content, content.connect('notify::allocation', syncSize)],
             [source, source.connect('notify::visible', syncVisible)],
+            [source, source.connect('notify::style', syncStyle)],
+            [source, source.connect('notify::style-class', syncStyle)],
         ];
 
         let restoreId = 0;

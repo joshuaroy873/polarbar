@@ -124,20 +124,39 @@ export class BarsFeature {
         const bar = Shell.createSecondaryBar(monitor);
         this._teardowns.push(() => bar.destroy());
         for (const area of AREAS) {
+            // Expand the list: one entry per button to add.
+            const entries = [];
             for (const item of layout[area]) {
-                Log.safe(`${monitor.connector} bar item "${item}"`, () => {
+                if (item === 'workspaces' || item === 'taskbar' ||
+                    item === 'clock' || item === 'system') {
+                    entries.push({item});
+                } else {
+                    // best effort: nothing to mirror if that extension is off
+                    for (const role of Shell.mirrorRolesFor(item))
+                        entries.push({item, role});
+                }
+            }
+            // Copied buttons keep the config's slots but appear in the same
+            // order as on GNOME's own bar (e.g. Vitals before a tray icon).
+            const ordered = entries.filter(e => e.role)
+                .map(e => e.role)
+                .sort((x, y) => Shell.primaryBarOrder(x) - Shell.primaryBarOrder(y));
+            for (const entry of entries) {
+                if (entry.role)
+                    entry.role = ordered.shift();
+            }
+
+            for (const {item, role} of entries) {
+                Log.safe(`${monitor.connector} bar item "${role ?? item}"`, () => {
                     const widget = this._ownWidget(item);
-                    if (widget) {
+                    if (role)
+                        bar.addMirror(area, role);
+                    else if (widget)
                         bar.addWidget(area, `polarbar-${item}`, widget.actor);
-                    } else if (item === 'clock') {
+                    else if (item === 'clock')
                         bar.addClock(area);
-                    } else if (item === 'system') {
+                    else if (item === 'system')
                         bar.addSystem(area, this._batteryIconsDir);
-                    } else {
-                        // best effort: nothing to mirror if that extension is off
-                        for (const role of Shell.mirrorRolesFor(item))
-                            bar.addMirror(area, role);
-                    }
                 });
             }
         }
